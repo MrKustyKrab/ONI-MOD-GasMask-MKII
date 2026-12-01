@@ -6,7 +6,6 @@ using UnityEngine;
 using KMod;
 using System.IO;
 using static Localization;
-using krt_Oxygen_Mask_2;
 
 namespace krt_Oxygen_Mask_2
 {

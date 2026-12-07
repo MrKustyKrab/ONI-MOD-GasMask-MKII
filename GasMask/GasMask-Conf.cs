@@ -1,4 +1,5 @@
 // OxygenMaskMKIIConfig
+using System;
 using System.Collections.Generic;
 using Klei.AI;
 using STRINGS;
@@ -16,18 +17,26 @@ namespace krt_Oxygen_Mask_2
 
         private AttributeModifier expertAthleticsModifier;
 
+        public static MaskConf Config => ModConfig.Config;
+
         public EquipmentDef CreateEquipmentDef()
         {
             List<AttributeModifier> list = new List<AttributeModifier>();
-            list.Add(new AttributeModifier(TUNING.EQUIPMENT.ATTRIBUTE_MOD_IDS.ATHLETICS, TUNING.EQUIPMENT.SUITS.OXYGEN_MASK_ATHLETICS, krt_Oxygen_Mask_2_strings.STRINGS.EQUIPMENT.PREFABS.KRT_OXYGEN_MASK_2.NAME));
-            expertAthleticsModifier = new AttributeModifier(TUNING.EQUIPMENT.ATTRIBUTE_MOD_IDS.ATHLETICS, -TUNING.EQUIPMENT.SUITS.OXYGEN_MASK_ATHLETICS, Db.Get().Skills.Suits1.Name);
-            EquipmentDef equipmentDef = EquipmentTemplates.CreateEquipmentDef("krt_Oxygen_Mask_2", TUNING.EQUIPMENT.SUITS.SLOT, SimHashes.Dirt, 30f, "oxygen_mask_kanim", "mask_oxygen", "", 6, list, new Tag[3]
+            list.Add(new AttributeModifier(TUNING.EQUIPMENT.ATTRIBUTE_MOD_IDS.ATHLETICS, -Config.Athletics, krt_Oxygen_Mask_2_strings.STRINGS.EQUIPMENT.PREFABS.KRT_OXYGEN_MASK_2.NAME));
+            expertAthleticsModifier = new AttributeModifier(TUNING.EQUIPMENT.ATTRIBUTE_MOD_IDS.ATHLETICS, Config.Athletics, Db.Get().Skills.Suits1.Name);
+            EquipmentDef equipmentDef = EquipmentTemplates.CreateEquipmentDef("krt_Oxygen_Mask_2", TUNING.EQUIPMENT.SUITS.SLOT, SimHashes.Dirt, 60f, "oxygen_mask_kanim", "mask_oxygen", "", 6, list, new Tag[3]
             {
                 GameTags.Suit,
                 GameTags.Clothes,
                 GameTags.PedestalDisplayable
             });
             equipmentDef.wornID = "krt_Worn_Oxygen_Mask_2";
+            // RANDOM BULSHIT GO
+            equipmentDef.EffectImmunites.Add(Db.Get().effects.Get("MinorIrritation"));
+            equipmentDef.EffectImmunites.Add(Db.Get().effects.Get("MajorIrritation"));
+            equipmentDef.EffectImmunites.Add(Db.Get().effects.Get("SmelledStinky"));
+            equipmentDef.EffectImmunites.Add(Db.Get().effects.Get("SmelledFlowers"));
+            equipmentDef.EffectImmunites.Add(Db.Get().effects.Get("SmelledPutridOdour"));
             equipmentDef.RecipeDescription = krt_Oxygen_Mask_2_strings.STRINGS.EQUIPMENT.PREFABS.KRT_OXYGEN_MASK_2.RECIPE_DESC;
             
             equipmentDef.OnEquipCallBack = delegate(Equippable eq)
@@ -80,7 +89,7 @@ namespace krt_Oxygen_Mask_2
             storage.showInUI = true;
             SuitTank suitTank = go.AddComponent<SuitTank>();
             suitTank.element = "Oxygen";
-            suitTank.capacity = 35f;
+            suitTank.capacity = Config.Capacity;
             suitTank.elementTag = GameTags.Breathable;
             suitTank.SafeCellFlagsToIgnoreOnEquipped = SafeCellQuery.SafeFlags.IsBreathable;
             Durability durability = go.AddComponent<Durability>();
@@ -93,7 +102,7 @@ namespace krt_Oxygen_Mask_2
 
         public static readonly ComplexRecipe.RecipeElement[] INGREDIENTS_CreateNew = new ComplexRecipe.RecipeElement[1]
         {
-            new ComplexRecipe.RecipeElement(GameTags.BasicRefinedMetals, 50f)
+            new ComplexRecipe.RecipeElement(Config.Refined ? GameTags.BasicRefinedMetals : GameTags.BasicMetalOres, Config.Cost)
         };
         public static readonly ComplexRecipe.RecipeElement[] RESULTS_CreateNew = new ComplexRecipe.RecipeElement[1]
         {
@@ -103,15 +112,20 @@ namespace krt_Oxygen_Mask_2
         {
             new ComplexRecipe.RecipeElement("krt_Oxygen_Mask_2".ToTag(), 1f)
         };
-        public static readonly ComplexRecipe.RecipeElement[] INGREDIENTS_RepairWorn = new ComplexRecipe.RecipeElement[1]
+        public static readonly ComplexRecipe.RecipeElement[] INGREDIENTS_RepairWorn = Config.CostFix == 0f ? new ComplexRecipe.RecipeElement[1] // IF (Config.CostFix == 0f) THEN
         {
             new ComplexRecipe.RecipeElement("krt_Worn_Oxygen_Mask_2".ToTag(), 1f)
+
+        }:new ComplexRecipe.RecipeElement[2] //ELSE
+        {
+            new ComplexRecipe.RecipeElement("krt_Worn_Oxygen_Mask_2".ToTag(), 1f),
+            new ComplexRecipe.RecipeElement(Config.Refined ? GameTags.BasicRefinedMetals : GameTags.BasicMetalOres, Config.CostFix)
         };
         public static void ConfigureRecipes()
 		{
 			recipe_CreateNew = new ComplexRecipe(ComplexRecipeManager.MakeRecipeID("CraftingTable", INGREDIENTS_CreateNew, RESULTS_CreateNew), INGREDIENTS_CreateNew, RESULTS_CreateNew)
 			{
-				time = 40,
+				time = Config.Time,
 				description = "Oxygen Mask MK2",
 				nameDisplay = ComplexRecipe.RecipeNameDisplay.Result,
 				fabricators = new List<Tag> { "CraftingTable".ToTag() },
@@ -119,7 +133,7 @@ namespace krt_Oxygen_Mask_2
 			}; 
             recipe_RepairWorn = new ComplexRecipe(ComplexRecipeManager.MakeRecipeID("CraftingTableConfig", INGREDIENTS_RepairWorn, RESULTS_RepairWorn), INGREDIENTS_RepairWorn, RESULTS_RepairWorn)
 			{
-				time = 60,
+				time = Config.TimeRecycle,
 				description = "Oxygen Mask MK2, wawa description.",
 				nameDisplay = ComplexRecipe.RecipeNameDisplay.Ingredient,
 				fabricators = new List<Tag> { "CraftingTable".ToTag() },

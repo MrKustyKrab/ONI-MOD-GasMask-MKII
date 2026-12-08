@@ -66,10 +66,10 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="mod.yaml">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      <CopyToOutputDirectory>false</CopyToOutputDirectory>
     </None>
     <None Include="mod_info.yaml">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      <CopyToOutputDirectory>false</CopyToOutputDirectory>
     </None>
   </ItemGroup>
   <ItemGroup>

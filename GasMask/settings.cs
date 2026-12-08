@@ -11,13 +11,13 @@ namespace krt_Oxygen_Mask_2
     {
         public static MaskConf Config;
 
-        public override void OnLoad(Harmony harmony)
-        {
-            base.OnLoad(harmony);
-            PUtil.InitLibrary(false);
-            Config = Config ?? new MaskConf();
-            new POptions().RegisterOptions(this ,typeof(MaskConf));
-        }
+            public override void OnLoad(Harmony harmony)
+            {
+                base.OnLoad(harmony);
+                PUtil.InitLibrary(false);
+                Config = POptions.ReadSettings<MaskConf>() ?? new MaskConf();
+                new POptions().RegisterOptions(this ,typeof(MaskConf));
+            }
     }
     [JsonObject(MemberSerialization.OptIn)]
     [ModInfo("https://github.com/MrKustyKrab/ONI-MOD-GasMask-MKII")]

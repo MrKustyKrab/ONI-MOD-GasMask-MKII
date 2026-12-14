@@ -7,7 +7,6 @@ using System.IO;
 using static Localization;
 using KModManager = KMod.Manager; // to lazy to move it to a diffrent file/namespace :p
 using KSerializationManager = KSerialization.Manager; // to lazy to move it to a diffrent file/namespace :p
-using KSerialization;
 using Klei;
 namespace krt_Oxygen_Mask_2 //very convoluted, might add comments to explain shit to make it easier to navigate
 // to lazy to move it to a diffrent file :p
@@ -15,14 +14,6 @@ namespace krt_Oxygen_Mask_2 //very convoluted, might add comments to explain shi
 	class Patches
 	{
 		
-		// used in SuitLockerConfig_DoPostConfigureCompleate_Patch
-		[SerializationConfig(MemberSerialization.OptIn)]
-		public class MaskLockerData : KMonoBehaviour
-		{
-			[Serialize]
-			public bool IsOverridenAlready = false;
-		}
-
 		// strings
 		[HarmonyPatch(typeof(Localization), "Initialize")]
 		public class Localization_Initialize_Patch
@@ -82,14 +73,14 @@ namespace krt_Oxygen_Mask_2 //very convoluted, might add comments to explain shi
 				go.AddOrGet<MaskLockerData>();
 			}
 		}
-		// logic to change the symbol
+		// logic to change the symbol for the locker
 		public static void PatchLockerSymbol(SuitLocker obj)
 		{
 			var controller = obj.GetComponent<SymbolOverrideController>(); if (controller == null) {Debug.Log("[OxygenMaskMK2] controller is null");return;}
 			var data = obj.GetComponent<MaskLockerData>(); if (data == null) {Debug.Log("[OxygenMaskMK2] data is null");return;}
 			if (obj.GetComponent<Storage>() == null) {Debug.Log("[OxygenMaskMK2] bool is null");return;}
 			bool hasGasMaskMK2 = obj.GetComponent<Storage>().items.Any(item => item.HasTag("krt_Oxygen_Mask_2".ToTag()));
-			KAnim.Build.Symbol symbol = Assets.GetAnim("test_kanim").GetData().build.GetSymbol("o2tank");
+			KAnim.Build.Symbol symbol = Assets.GetAnim("test_station_kanim").GetData().build.GetSymbol("o2tank");
 			// Debug.Log("[OxygenMaskMK2] before " + data.IsOverridenAlready);
 			
 			if (hasGasMaskMK2){
@@ -137,6 +128,30 @@ namespace krt_Oxygen_Mask_2 //very convoluted, might add comments to explain shi
 			private static void Postfix()
 			{
 				krt_Oxygen_Mask_2_Conf.ConfigureRecipes();
+			}
+		}
+		//here we add a new Snap Point to override Symbols we wanna for the gasmask itself
+		[HarmonyPatch(typeof(BaseMinionConfig), "BaseMinion")]
+		public static class BaseMinion_SnapPoint_Patch
+		{
+			public static void Postfix(GameObject __result)
+			{
+				SnapOn snapOn = __result.GetComponent<SnapOn>();
+				snapOn.snapPoints.AddRange([
+					new SnapOn.SnapPoint{
+						pointName = "tank_oxygen",
+						automatic = false,
+						context = "",
+						buildFile = Assets.GetAnim("test_tank_kanim"),
+						overrideSymbol = "snapTo_chest"
+					}, new SnapOn.SnapPoint{
+						pointName = "gasmask_oxygen",
+						automatic = false,
+						context = "",
+						buildFile = Assets.GetAnim("test_mask_kanim"),
+						overrideSymbol = "snapTo_goggles"
+					},
+				]);
 			}
 		}
 	}

@@ -13,10 +13,10 @@ namespace krt_Oxygen_Mask_2
 
         public override void OnLoad(Harmony harmony)
         {
+            Config ??= new MaskConf();
             base.OnLoad(harmony);
-            PUtil.InitLibrary(false);
-            Config = Config ?? new MaskConf();
             new POptions().RegisterOptions(this ,typeof(MaskConf));
+            PUtil.InitLibrary(false);
         }
     }
     [JsonObject(MemberSerialization.OptIn)]

@@ -3,10 +3,18 @@ using System;
 using System.Collections.Generic;
 using Klei.AI;
 using STRINGS;
+using KSerialization;
 using TUNING;
 using UnityEngine;
 namespace krt_Oxygen_Mask_2
 {
+    // used in SuitLockerConfig_DoPostConfigureCompleate_Patch
+    [SerializationConfig(MemberSerialization.OptIn)]
+    public class MaskLockerData : KMonoBehaviour
+    {
+        [Serialize]
+        public bool IsOverridenAlready = false;
+    }
     public class krt_Oxygen_Mask_2_Conf : IEquipmentConfig
     {
         public const string ID = "krt_Oxygen_Mask_2";
@@ -24,12 +32,12 @@ namespace krt_Oxygen_Mask_2
             List<AttributeModifier> list = new List<AttributeModifier>();
             list.Add(new AttributeModifier(TUNING.EQUIPMENT.ATTRIBUTE_MOD_IDS.ATHLETICS, -Config.Athletics, krt_Oxygen_Mask_2_strings.STRINGS.EQUIPMENT.PREFABS.KRT_OXYGEN_MASK_2.NAME));
             expertAthleticsModifier = new AttributeModifier(TUNING.EQUIPMENT.ATTRIBUTE_MOD_IDS.ATHLETICS, Config.Athletics, Db.Get().Skills.Suits1.Name);
-            EquipmentDef equipmentDef = EquipmentTemplates.CreateEquipmentDef("krt_Oxygen_Mask_2", TUNING.EQUIPMENT.SUITS.SLOT, SimHashes.Dirt, 60f, "oxygen_mask_kanim", "mask_oxygen", "", 6, list, new Tag[3]
+            EquipmentDef equipmentDef = EquipmentTemplates.CreateEquipmentDef("krt_Oxygen_Mask_2", TUNING.EQUIPMENT.SUITS.SLOT, SimHashes.Dirt, 60f, "test_mask_kanim", "gasmask_oxygen", null, 6, list, new Tag[3] //if buldoverride isn't null dupes strip down
             {
                 GameTags.Suit,
                 GameTags.Clothes,
                 GameTags.PedestalDisplayable
-            });
+            },RecipeTechUnlock:"IMPROVEDGASPIPING",SnapOn1:"tank_oxygen");
             equipmentDef.wornID = "krt_Worn_Oxygen_Mask_2";
             // RANDOM BULSHIT GO
             equipmentDef.EffectImmunites.Add(Db.Get().effects.Get("MinorIrritation"));
@@ -69,10 +77,7 @@ namespace krt_Oxygen_Mask_2
                         {
                             targetGameObject.GetAttributes()?.Get(Db.Get().Attributes.Athletics).Remove(expertAthleticsModifier);
                             Navigator component = targetGameObject.GetComponent<Navigator>();
-                            if (component != null)
-                            {
-                                component.ClearFlags(PathFinder.PotentialPath.Flags.HasOxygenMask);
-                            }
+                            component?.ClearFlags(PathFinder.PotentialPath.Flags.HasOxygenMask);
                         }
                     }
                 }
